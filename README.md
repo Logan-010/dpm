@@ -8,17 +8,36 @@ Packages & their dependencies are cryptographically verified to be correct.
 <!--toc:start-->
 - [DPM (Distributed Package Manager)](#dpm-distributed-package-manager)
   - [TO-DO](#to-do)
-    - [App](#app)
+    - [Client](#client)
+    - [Source](#source)
     - [Lib](#lib)
+    - [Spec](#spec)
 <!--toc:end-->
 
 ## TO-DO
 
-### App
+### Client
 
-- [ ] CLI argument parser
+- [ ] Configuration handling (parsing, storage, etc.)
+- [ ] Package fetching
+- [ ] Package search
+- [ ] Package installation
+
+### Source
+
+- [ ] Configuration handling (sub-sources, storage, etc.)
+- [ ] HTTP API
 
 ### Lib
 
-- [ ] DPM manifest spec
+- [x] DPM manifest parser
+- [x] DPM package parser
+- [x] DPM verifier
 - [ ] Cryptography primitives
+
+### Spec
+
+A loose, simple, and permissive format for packages. Easy to parse, read, and write.
+
+- [x] DPM manifest spec
+- [x] DPM package spec

@@ -6,9 +6,9 @@ import qualified BLAKE3 as B3
 import qualified Data.ByteArray as BA
 import Data.ByteString (ByteString)
 import qualified Data.ByteString as BS
+import Data.Char (digitToInt, intToDigit, isHexDigit)
 import GHC.IO.IOMode (IOMode (ReadMode))
 import System.IO (withBinaryFile)
-import Data.Char (isHexDigit, digitToInt, intToDigit)
 
 decodeHex :: String -> Maybe ByteString
 decodeHex = fmap BS.pack . go
@@ -24,8 +24,8 @@ encodeHex :: ByteString -> String
 encodeHex = concatMap encodeByte . BS.unpack
   where
     encodeByte b =
-      [ intToDigit (fromIntegral b `div` 16)
-      , intToDigit (fromIntegral b `mod` 16)
+      [ intToDigit (fromIntegral b `div` 16),
+        intToDigit (fromIntegral b `mod` 16)
       ]
 
 hash :: FilePath -> IO ByteString

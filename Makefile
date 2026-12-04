@@ -1,32 +1,59 @@
-.PHONY: build
-build: 
-	cabal build exe:dpm --project-file=cabal.project.release
-	strip --strip-all $$(cabal list-bin exe:dpm --project-file=cabal.project.release)
+.DEFAULT_GOAL := build
 
-.PHONY: build-dev
-build-dev: 
-	cabal build exe:dpm
+CABAL  ?= cabal
+STRIP  ?= strip
+ORMOLU ?= ormolu
+HLINT  ?= hlint
 
-.PHONY: run
+TARGET  := exe:dpm
+RELEASE := --project-file=cabal.project.release
+
+SRC_DIRS := source client lib test
+HS_FILES := $(shell find $(SRC_DIRS) -type f -name '*.hs')
+
+.PHONY: all build build-dev run run-dev test \
+        fmt fmt-check lint check clean
+
+all: build
+
+# Build
+
+build:
+	$(CABAL) build $(TARGET) $(RELEASE)
+	$(STRIP) --strip-all "$$($(CABAL) list-bin $(TARGET) $(RELEASE))"
+
+build-dev:
+	$(CABAL) build all
+
+# Run
+
 run: build
-	cabal run exe:dpm --project-file=cabal.project.release
+	"$$($(CABAL) list-bin $(TARGET) $(RELEASE))" $(ARGS)
 
-.PHONY: run-dev
-run-dev: build-dev
-	cabal run exe:dpm
+run-dev:
+	$(CABAL) run $(TARGET) -- $(ARGS)
 
-.PHONY: test
+# Test
+
 test:
-	cabal test --test-show-details=direct
+	$(CABAL) test all --test-show-details=direct
 
-.PHONY: fmt
+# Code quality
+
 fmt:
-	ormolu app/**/*.hs -i
-	ormolu lib/**/*.hs -i
-	ormolu test/*.hs -i
-	cabal-fmt *.cabal -i
+	$(ORMOLU) --mode inplace $(HS_FILES)
+	cabal-fmt -i dpm.cabal
 
-.PHONY: lint
+fmt-check:
+	$(ORMOLU) --mode check $(HS_FILES)
+	cabal-fmt --check dpm.cabal
+
 lint:
-	hlint app/**/*.hs
-	hlint lib/**/*.hs
+	$(HLINT) $(SRC_DIRS)
+
+check: fmt-check lint test
+
+# Cleanup
+
+clean:
+	$(CABAL) clean
