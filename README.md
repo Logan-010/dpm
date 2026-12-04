@@ -1,8 +1,24 @@
-# dpm
+# DPM (Distributed Package Manager)
 
-## Build
+DPM is a package manager designed to be decentralized. There are no 'central
+repositories', only your own sources that you can configure.
 
-Run `$ cabal build` to build the project
-## Documentation
+Packages & their dependencies are cryptographically verified to be correct.
 
-Run `$ cabal haddock --open` to generate a reference for the API of the project.
+<!--toc:start-->
+- [DPM (Distributed Package Manager)](#dpm-distributed-package-manager)
+  - [TO-DO](#to-do)
+    - [App](#app)
+    - [Lib](#lib)
+<!--toc:end-->
+
+## TO-DO
+
+### App
+
+- [ ] CLI argument parser
+
+### Lib
+
+- [ ] DPM manifest spec
+- [ ] Cryptography primitives
