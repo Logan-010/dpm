@@ -36,6 +36,7 @@ library libdpm
 
   exposed-modules:
     Data.DPM.Archive
+    Data.DPM.Crypto
     Data.DPM.Manifest
     System.Hash
 
@@ -45,6 +46,7 @@ library libdpm
     , bytestring
     , containers
     , directory
+    , ed25519
     , filepath
     , ram
     , text
