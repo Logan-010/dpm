@@ -1,11 +1,14 @@
 {-# LANGUAGE DataKinds #-}
 
-module System.Hash (hash, decodeHex, encodeHex) where
+module Crypto.DPM (hash, decodeHex, encodeHex, sign, verify, generatePair) where
 
-import qualified BLAKE3 as B3
-import qualified Data.ByteArray as BA
+import BLAKE3 qualified as B3
+import Control.Monad (unless)
+import Crypto.Sign.Ed25519 (PublicKey, SecretKey, Signature, createKeypair)
+import Crypto.Sign.Ed25519 qualified as ED
+import Data.ByteArray qualified as BA
 import Data.ByteString (ByteString)
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Data.Char (digitToInt, intToDigit, isHexDigit)
 import GHC.IO.IOMode (IOMode (ReadMode))
 import System.IO (withBinaryFile)
@@ -39,3 +42,12 @@ hash path = withBinaryFile path ReadMode $ \f ->
         pure $ BA.convert (hs :: B3.Digest 32)
   where
     chunkSize = 32 * 1024
+
+generatePair :: IO (PublicKey, SecretKey)
+generatePair = createKeypair
+
+verify :: PublicKey -> ByteString -> Signature -> IO ()
+verify pk msg sig = unless (ED.dverify pk msg sig) $ fail "Invalid signature"
+
+sign :: SecretKey -> ByteString -> Signature
+sign = ED.dsign

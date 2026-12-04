@@ -4,18 +4,18 @@
 module Data.DPM.Manifest (Manifest (..), Note (..), Hash, newHash, innerHash, validate) where
 
 import Control.Monad (unless)
-import Data.Aeson (FromJSON (parseJSON), Value (String))
-import Data.Aeson.Types (prependFailure, typeMismatch)
+import Crypto.DPM qualified as C
+import Data.Aeson (FromJSON (parseJSON), ToJSON, Value (String))
+import Data.Aeson.Types (ToJSON (toJSON), prependFailure, typeMismatch)
 import Data.ByteString (ByteString)
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
 import Data.Foldable (forM_)
 import Data.Map (Map)
-import qualified Data.Map as Map
-import qualified Data.Text as T
+import Data.Map qualified as Map
+import Data.Text qualified as T
 import GHC.Generics (Generic)
 import System.FilePath ((</>))
-import qualified System.Hash as H
-import qualified System.Info
+import System.Info qualified
 
 newtype Hash = Hash ByteString deriving (Show, Eq)
 
@@ -36,6 +36,7 @@ data Note = Note
 data Manifest = Manifest
   { name :: String,
     description :: String,
+    version :: String,
     arch :: String,
     os :: String,
     executable :: Map String Hash,
@@ -46,7 +47,7 @@ data Manifest = Manifest
   deriving (Show, Eq, Generic)
 
 instance FromJSON Hash where
-  parseJSON (String t) = case H.decodeHex $ T.unpack t of
+  parseJSON (String t) = case C.decodeHex $ T.unpack t of
     Just bs
       | BS.length bs == 32 -> pure $ Hash bs
       | otherwise -> fail "Hex not 32 bytes"
@@ -55,6 +56,9 @@ instance FromJSON Hash where
     prependFailure
       "parsing Hash failed, "
       (typeMismatch "String" invalid)
+
+instance ToJSON Hash where
+  toJSON (Hash bs) = String . T.pack . C.encodeHex $ bs
 
 instance FromJSON Note
 
@@ -76,4 +80,4 @@ validate base manifest = do
   where
     sysArch = System.Info.arch
     sysOs = System.Info.arch
-    checkHash path expected = H.hash path >>= \h -> unless (h == expected) $ fail "Hashes don't match"
+    checkHash path expected = C.hash path >>= \h -> unless (h == expected) $ fail "Hashes don't match"

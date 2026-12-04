@@ -23,6 +23,7 @@ Similarly to DPM packages themselves, the `manifest.json` is intentionally simpl
 
 - The manifest contains a `name` field with a string value.
 - The manifest contains a `description` field with a string value.
+- The manifest contains a `version` field with a string value.
 - The manifest contains a `arch` field with a string value.
   - `arch` can be any string. It does not have to be "x86_64" or "amd64" or "aarch64".
   - This spec will allow the string to be any value, yet DPM will enforce values.

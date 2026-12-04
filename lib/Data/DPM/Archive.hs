@@ -6,15 +6,15 @@ module Data.DPM.Archive (extract, readManifest, readSignature, readPublicKey) wh
 import Codec.Archive.Zip (unpackInto, withArchive)
 import Control.Exception (throw)
 import Control.Monad (unless)
+import Crypto.DPM (encodeHex, hash)
 import Crypto.Sign.Ed25519 (PublicKey (PublicKey), Signature (Signature))
 import Data.Aeson (decode)
-import qualified Data.ByteString.Lazy as LBS
-import qualified Data.ByteString as BS
+import Data.ByteString qualified as BS
+import Data.ByteString.Lazy qualified as LBS
 import Data.DPM.Manifest (Manifest)
 import Data.List (isSuffixOf)
 import System.Directory (XdgDirectory (XdgCache), createDirectoryIfMissing, getXdgDirectory)
 import System.FilePath ((</>))
-import System.Hash (encodeHex, hash)
 import System.IO.Error (isDoesNotExistError, tryIOError)
 
 getCacheDir :: String -> String -> IO FilePath

@@ -33,7 +33,10 @@ Packages & their dependencies are cryptographically verified to be correct.
 - [x] DPM manifest parser
 - [x] DPM package parser
 - [x] DPM verifier
-- [ ] Cryptography primitives
+- [x] Cryptography primitives
+- [ ] Sources
+  - [ ] Fetching
+  - [ ] Searching
 
 ### Spec
 

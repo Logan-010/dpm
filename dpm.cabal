@@ -1,44 +1,37 @@
-cabal-version: 3.0
-name:          dpm
-version:       0.1.0.0
-synopsis:      Distributed package management
+cabal-version:   3.0
+name:            dpm
+version:         0.1.0.0
+synopsis:        Distributed package management
 description:
   Cryptographically secure and verified distributed package management.
   Oh, also, it's purely functional.
 
-license:       MIT
-license-file:  LICENSE
-author:        Logan Briesemeister
-maintainer:    Logan Briesemeister
-category:      Distribution
-build-type:    Simple
-
+license:         MIT
+license-file:    LICENSE
+author:          Logan Briesemeister
+maintainer:      Logan Briesemeister
+category:        Distribution
+build-type:      Simple
 extra-doc-files:
   README.md
   SPEC.md
 
 common defaults
   default-language: GHC2021
-  ghc-options:
-    -Wall
-    -Widentities
-
-  build-depends:
-    base ^>=4.21.3.0
+  ghc-options:      -Wall -Widentities
+  build-depends:    base ^>=4.21.3.0
 
 common runtime
-  ghc-options:
-    -rtsopts
+  ghc-options: -rtsopts
 
 library libdpm
-  import:         defaults
-  hs-source-dirs: lib
-
+  import:          defaults
+  hs-source-dirs:  lib
   exposed-modules:
+    Crypto.DPM
     Data.DPM.Archive
-    Data.DPM.Crypto
     Data.DPM.Manifest
-    System.Hash
+    Network.DPM.Source
 
   build-depends:
     , aeson
@@ -48,6 +41,9 @@ library libdpm
     , directory
     , ed25519
     , filepath
+    , http-client
+    , http-client-tls
+    , http-types
     , ram
     , text
     , zip
@@ -56,27 +52,18 @@ executable dpm
   import:         defaults, runtime
   hs-source-dirs: client
   main-is:        Main.hs
-
-  build-depends:
-    libdpm
+  build-depends:  libdpm
 
 executable dpmsrc
   import:         defaults, runtime
   hs-source-dirs: source
   main-is:        Main.hs
-
-  ghc-options:
-    -threaded
-    -with-rtsopts=-N
-
-  build-depends:
-    libdpm
+  ghc-options:    -threaded -with-rtsopts=-N
+  build-depends:  libdpm
 
 test-suite libdpm-test
   import:         defaults
   type:           exitcode-stdio-1.0
   hs-source-dirs: test
   main-is:        Main.hs
-
-  build-depends:
-    libdpm
+  build-depends:  libdpm
