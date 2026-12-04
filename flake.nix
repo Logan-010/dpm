@@ -38,11 +38,12 @@
           ijwmt = pkgs.haskell.lib.dontCheck (
             (hs.callCabal2nix "dpm" ./. { }).overrideAttrs (old: {
               buildInputs = (old.buildInputs or [ ]) ++ [
-                # pkgs.zlib
+                pkgs.zlib
+                pkgs.bzip2
               ];
 
               nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
-                # pkgs.pkg-config
+                pkgs.pkg-config
               ];
             })
           );
@@ -62,8 +63,9 @@
               hs.ghcid
 
               # Native dependencies
-              # zlib
-              # pkg-config
+              zlib
+              bzip2
+              pkg-config
 
               # Development
               git

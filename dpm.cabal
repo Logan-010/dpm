@@ -28,7 +28,8 @@ library libdpm
   import:           extensions
   import:           ghc-options
   exposed-modules:  Data.DPM.Manifest
-                    System.DPM.Manifest
+                    Data.DPM.Archive
+                    System.Hash
   -- other-modules:
   -- other-extensions:
   build-depends:    base ^>=4.21.3.0
@@ -39,6 +40,8 @@ library libdpm
                   , blake3
                   , ram
                   , filepath
+                  , directory
+                  , zip
   hs-source-dirs:   lib
   default-language: Haskell2010
 
