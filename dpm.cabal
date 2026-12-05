@@ -29,6 +29,7 @@ library libdpm
   hs-source-dirs:  lib
   exposed-modules:
     Crypto.DPM
+    Data.Args
     Data.DPM.Archive
     Data.DPM.Manifest
     Network.DPM.Source

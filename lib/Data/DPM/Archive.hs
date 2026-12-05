@@ -9,6 +9,7 @@ import Control.Monad (unless)
 import Crypto.DPM (encodeHex, hash)
 import Crypto.Sign.Ed25519 (PublicKey (PublicKey), Signature (Signature))
 import Data.Aeson (decode)
+import Data.ByteString (ByteString)
 import Data.ByteString qualified as BS
 import Data.ByteString.Lazy qualified as LBS
 import Data.DPM.Manifest (Manifest)
@@ -24,13 +25,13 @@ getCacheDir appName dirName = do
   createDirectoryIfMissing True path
   pure path
 
-extract :: FilePath -> IO FilePath
+extract :: FilePath -> IO (ByteString, FilePath)
 extract path = do
   unless (".dpm" `isSuffixOf` path) $ fail "File is not a DPM archive"
   hsh <- hash path
   to <- getCacheDir "dpm" $ encodeHex hsh
   withArchive path (unpackInto to)
-  pure to
+  pure (hsh, to)
 
 readManifest :: FilePath -> IO (Maybe Manifest)
 readManifest base =
