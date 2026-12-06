@@ -60,6 +60,7 @@ executable dpmsrc
   hs-source-dirs: source
   main-is:        Main.hs
   ghc-options:    -threaded -with-rtsopts=-N
+  other-modules:  Args
   build-depends:  libdpm
 
 test-suite libdpm-test
