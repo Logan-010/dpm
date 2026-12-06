@@ -19,7 +19,12 @@ extra-doc-files:
 common defaults
   default-language: GHC2021
   ghc-options:      -Wall -Widentities
-  build-depends:    base ^>=4.21.3.0
+  build-depends:
+    , aeson
+    , base        ^>=4.21.3.0
+    , bytestring
+    , directory
+    , filepath
 
 common runtime
   ghc-options: -rtsopts
@@ -35,9 +40,7 @@ library libdpm
     Network.DPM.Source
 
   build-depends:
-    , aeson
     , blake3
-    , bytestring
     , containers
     , directory
     , ed25519
@@ -60,8 +63,16 @@ executable dpmsrc
   hs-source-dirs: source
   main-is:        Main.hs
   ghc-options:    -threaded -with-rtsopts=-N
-  other-modules:  Args
-  build-depends:  libdpm
+  other-modules:
+    Args
+    Config
+    Network.HTTP.Serve
+
+  build-depends:
+    , libdpm
+    , wai
+    , warp
+    , warp-tls
 
 test-suite libdpm-test
   import:         defaults
