@@ -3,6 +3,7 @@
 module Network.DPM.Source (newClient, Result (..), searchFor, fetch) where
 
 import Control.Monad (unless)
+import Crypto.DPM (encodeHex)
 import Data.Aeson (FromJSON, ToJSON, decode)
 import Data.ByteString.Char8 qualified as BS
 import Data.ByteString.Lazy qualified as LBS
@@ -12,7 +13,6 @@ import Network.HTTP.Client (Manager, Request (path), Response (responseBody, res
 import Network.HTTP.Client.TLS (tlsManagerSettings)
 import Network.HTTP.Types (urlEncode)
 import Network.HTTP.Types.Status (status200)
-import Crypto.DPM (encodeHex)
 
 newClient :: IO Manager
 newClient = newManager tlsManagerSettings

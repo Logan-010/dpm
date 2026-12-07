@@ -28,7 +28,7 @@ type ValueCallback = String -> Either String Value
 data Parser = Parser
   { name :: String,
     args :: [(Arg, Maybe ValueCallback)],
-    subcommand :: Maybe Parser
+    subcommands :: [Parser]
   }
 
 data ParseResult = ParseResult
@@ -38,22 +38,20 @@ data ParseResult = ParseResult
   }
   deriving (Show, Eq)
 
-newParser :: [(Arg, Maybe ValueCallback)] -> Maybe Parser -> Parser
+newParser :: [(Arg, Maybe ValueCallback)] -> [Parser] -> Parser
 newParser = newSubcommand "__ROOT__"
 
-newSubcommand :: String -> [(Arg, Maybe ValueCallback)] -> Maybe Parser -> Parser
-newSubcommand commandName args subcommand
+newSubcommand :: String -> [(Arg, Maybe ValueCallback)] -> [Parser] -> Parser
+newSubcommand commandName args subcommands
   | null commandName = error "Empty subcommand name"
   | any (null . innerArg) args = error "Arg has no names"
   | any (any null . innerArg) args = error "Empty arg name"
   | hasDupes $ concatMap innerArg args = error "Duplicate arg names"
-  | hasDupes $ concatMap innerArg args ++ innerSub subcommand = error "Arg and subcommand share a duplicate name"
-  | otherwise = Parser commandName args subcommand
+  | hasDupes $ map name subcommands = error "Duplicate subcommand names"
+  | hasDupes $ concatMap innerArg args ++ map name subcommands = error "Arg and subcommand share a duplicate name"
+  | otherwise = Parser commandName args subcommands
   where
     innerArg (s, _) = s
-
-    innerSub (Just s) = [name s]
-    innerSub Nothing = []
 
     duplicates [] = []
     duplicates (x : xs)
@@ -63,7 +61,7 @@ newSubcommand commandName args subcommand
     hasDupes = not . null . duplicates
 
 parse :: Parser -> [String] -> Either String ParseResult
-parse Parser {args = argSpecs, subcommand = command} =
+parse Parser {args = argSpecs, subcommands = commands} =
   parse' (ParseResult [] [] Nothing)
   where
     finish (ParseResult as ps ss) = ParseResult (reverse as) (reverse ps) ss
@@ -80,8 +78,8 @@ parse Parser {args = argSpecs, subcommand = command} =
           [] -> Left ("Missing arg value: " ++ h)
         Just (arg, Nothing) ->
           parse' (ParseResult ((arg, Bool True) : as) ps ss) t
-        Nothing -> case command of
-          Just child | name child == h -> do
+        Nothing -> case find ((== h) . name) commands of
+          Just child -> do
             parsed <- parse child t
             Right (finish (ParseResult as ps (Just (h, parsed))))
           _ -> parse' (ParseResult as (h : ps) ss) t

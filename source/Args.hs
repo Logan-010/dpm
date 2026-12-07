@@ -14,7 +14,15 @@ data Cli = Cli
   deriving (Show, Eq)
 
 helpStr :: String
-helpStr = "TODO"
+helpStr =
+  unlines
+    [ "Usage: dpmsrc [OPTIONS]",
+      "",
+      "Options:",
+      "  -h, --help           Show this help message and exit",
+      "  -v, --version        Show version information and exit",
+      "  -c, --config <FILE>  Specify the configuration file"
+    ]
 
 versionStr :: String
 versionStr = "dpmsrc 0.1.0.0"
@@ -32,7 +40,7 @@ parse s = AG.parse parser s <&> decodeResult
           (versionArg, Nothing),
           (configArg, Just $ pure . AG.String)
         ]
-        Nothing
+        []
 
     decodeResult r =
       let help =
@@ -46,7 +54,7 @@ parse s = AG.parse parser s <&> decodeResult
                 AG.Bool b -> pure b
                 _ -> error "Invalid parser"
           config =
-              lookup configArg (AG.args r) >>= \case
-                AG.String b -> pure b
-                _ -> error "Invalid parser"
+            lookup configArg (AG.args r) >>= \case
+              AG.String b -> pure b
+              _ -> error "Invalid parser"
        in Cli help version config

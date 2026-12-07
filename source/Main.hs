@@ -3,12 +3,12 @@ module Main (main) where
 import Args qualified as AG
 import Config (Config (..), loadFrom)
 import Data.DPM.Database (load)
+import Network.HTTP.Serve (run)
 import System.Directory (createDirectoryIfMissing)
 import System.Environment (getArgs, getEnv)
 import System.FilePath (takeDirectory, (</>))
 import System.IO (hPutStrLn, stderr)
 import System.Info (os)
-import Network.HTTP.Serve (run)
 
 main :: IO ()
 main =
@@ -29,11 +29,11 @@ main =
           index <- load $ packageDir config
 
           mtls <-
-                if https config
-                  then case (cert config, key config) of
-                    (Just ce, Just k) -> pure $ Just (ce, k)
-                    _ -> fail "HTTPS requires a cert and a key."
-                  else
-                    pure Nothing
+            if https config
+              then case (cert config, key config) of
+                (Just ce, Just k) -> pure $ Just (ce, k)
+                _ -> fail "HTTPS requires a cert and a key."
+              else
+                pure Nothing
 
           run (host config, port config) mtls (packageDir config) index (subsources config)

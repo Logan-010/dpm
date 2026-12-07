@@ -24,7 +24,7 @@ data Config = Config
   }
   deriving (Show, Eq, Generic)
 
-instance FromJSON Config where
+instance FromJSON Config
 
 instance ToJSON Config
 

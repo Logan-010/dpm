@@ -23,9 +23,9 @@ common defaults
     , aeson
     , base        ^>=4.21.3.0
     , bytestring
+    , containers
     , directory
     , filepath
-    , containers
 
 common runtime
   ghc-options: -rtsopts
@@ -57,6 +57,17 @@ executable dpm
   import:         defaults, runtime
   hs-source-dirs: client
   main-is:        Main.hs
+  other-modules:
+    Args
+    Install
+    Install.Admin
+
+  if os(windows)
+    extra-libraries: shell32
+
+  else
+    build-depends: unix
+
   build-depends:  libdpm
 
 executable dpmsrc
@@ -67,17 +78,17 @@ executable dpmsrc
   other-modules:
     Args
     Config
-    Network.HTTP.Serve
     Data.DPM.Database
+    Network.HTTP.Serve
 
   build-depends:
+    , http-client
+    , http-types
     , libdpm
+    , text
     , wai
     , warp
     , warp-tls
-    , http-client
-    , http-types
-    , text
 
 test-suite libdpm-test
   import:         defaults

@@ -49,7 +49,6 @@ data Note = Note
 
 instance FromJSON Note
 
-
 data Manifest = Manifest
   { name :: String,
     description :: String,
@@ -64,7 +63,6 @@ data Manifest = Manifest
   deriving (Show, Eq, Generic)
 
 instance FromJSON Manifest
-
 
 validate :: FilePath -> Manifest -> IO ()
 validate base manifest = do
