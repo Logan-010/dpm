@@ -75,6 +75,7 @@ executable dpmsrc
     , wai
     , warp
     , warp-tls
+    , http-client
     , http-types
     , text
 

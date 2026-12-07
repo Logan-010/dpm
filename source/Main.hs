@@ -36,4 +36,4 @@ main =
                   else
                     pure Nothing
 
-          run (host config, port config) mtls (packageDir config) index
+          run (host config, port config) mtls (packageDir config) index (subsources config)
