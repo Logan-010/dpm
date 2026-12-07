@@ -39,7 +39,7 @@ appendPath req suffix =
 searchFor :: Manager -> String -> String -> IO [Result]
 searchFor manager base query = do
   baseReq <- parseRequest base
-  let req = appendPath baseReq (urlEncode False $ BS.pack query)
+  let req = appendPath (appendPath baseReq "search") (urlEncode False $ BS.pack query)
   res <- httpLbs req manager
 
   unless (responseStatus res == status200) $ fail $ "Status code " ++ show (responseStatus res)

@@ -17,34 +17,7 @@ import GHC.Generics (Generic)
 import System.FilePath ((</>))
 import System.Info qualified
 
-newtype Hash = Hash ByteString deriving (Show, Eq)
-
-newHash :: ByteString -> Either String Hash
-newHash bs
-  | BS.length bs /= 32 = Left "Hash not 32 bytes."
-  | otherwise = Right $ Hash bs
-
-innerHash :: Hash -> ByteString
-innerHash (Hash b) = b
-
-data Note = Note
-  { parent :: String,
-    hash :: Hash
-  }
-  deriving (Show, Eq, Generic)
-
-data Manifest = Manifest
-  { name :: String,
-    description :: String,
-    version :: String,
-    arch :: String,
-    os :: String,
-    executable :: Map String Hash,
-    library :: Map String Hash,
-    resource :: Map String Note,
-    configuration :: Map String Note
-  }
-  deriving (Show, Eq, Generic)
+newtype Hash = Hash ByteString deriving (Show, Eq, Generic, Ord)
 
 instance FromJSON Hash where
   parseJSON (String t) = case C.decodeHex $ T.unpack t of
@@ -60,9 +33,38 @@ instance FromJSON Hash where
 instance ToJSON Hash where
   toJSON (Hash bs) = String . T.pack . C.encodeHex $ bs
 
+newHash :: ByteString -> Either String Hash
+newHash bs
+  | BS.length bs /= 32 = Left "Hash not 32 bytes."
+  | otherwise = Right $ Hash bs
+
+innerHash :: Hash -> ByteString
+innerHash (Hash b) = b
+
+data Note = Note
+  { parent :: String,
+    hash :: Hash
+  }
+  deriving (Show, Eq, Generic)
+
 instance FromJSON Note
 
+
+data Manifest = Manifest
+  { name :: String,
+    description :: String,
+    version :: String,
+    arch :: String,
+    os :: String,
+    executable :: Map String Hash,
+    library :: Map String Hash,
+    resource :: Map String Note,
+    configuration :: Map String Note
+  }
+  deriving (Show, Eq, Generic)
+
 instance FromJSON Manifest
+
 
 validate :: FilePath -> Manifest -> IO ()
 validate base manifest = do

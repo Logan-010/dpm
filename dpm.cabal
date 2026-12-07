@@ -25,6 +25,7 @@ common defaults
     , bytestring
     , directory
     , filepath
+    , containers
 
 common runtime
   ghc-options: -rtsopts
@@ -67,12 +68,15 @@ executable dpmsrc
     Args
     Config
     Network.HTTP.Serve
+    Data.DPM.Database
 
   build-depends:
     , libdpm
     , wai
     , warp
     , warp-tls
+    , http-types
+    , text
 
 test-suite libdpm-test
   import:         defaults

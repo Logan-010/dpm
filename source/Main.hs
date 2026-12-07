@@ -1,12 +1,14 @@
 module Main (main) where
 
 import Args qualified as AG
+import Config (Config (..), loadFrom)
+import Data.DPM.Database (load)
 import System.Directory (createDirectoryIfMissing)
 import System.Environment (getArgs, getEnv)
 import System.FilePath (takeDirectory, (</>))
 import System.IO (hPutStrLn, stderr)
 import System.Info (os)
-import Config (loadFrom)
+import Network.HTTP.Serve (run)
 
 main :: IO ()
 main =
@@ -23,7 +25,15 @@ main =
                 >>= \d -> pure $ d </> ".dpmsrc" </> "config.json"
           createDirectoryIfMissing True (takeDirectory cfgPath)
           config <- loadFrom cfgPath
+          createDirectoryIfMissing True $ packageDir config
+          index <- load $ packageDir config
 
-          print config
+          mtls <-
+                if https config
+                  then case (cert config, key config) of
+                    (Just ce, Just k) -> pure $ Just (ce, k)
+                    _ -> fail "HTTPS requires a cert and a key."
+                  else
+                    pure Nothing
 
-          pure ()
+          run (host config, port config) mtls index

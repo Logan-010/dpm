@@ -22,15 +22,15 @@ versionStr = "dpmsrc 0.1.0.0"
 parse :: [String] -> Either String Cli
 parse s = AG.parse parser s <&> decodeResult
   where
-    helpArg = AG.Arg ["-h", "--help"]
-    versionArg = AG.Arg ["-v", "--version"]
-    configArg = AG.Arg ["-c", "--config"]
+    helpArg = ["-h", "--help"]
+    versionArg = ["-v", "--version"]
+    configArg = ["-c", "--config"]
 
     parser =
       AG.newParser
         [ (helpArg, Nothing),
           (versionArg, Nothing),
-          (configArg, Just $ AG.ValueCallback $ pure . AG.String)
+          (configArg, Just $ pure . AG.String)
         ]
         Nothing
 

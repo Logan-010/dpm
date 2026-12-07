@@ -1,9 +1,9 @@
 {-# LANGUAGE DuplicateRecordFields #-}
 
 module Data.Args
-  ( Arg (..),
+  ( Arg,
     Value (..),
-    ValueCallback (..),
+    ValueCallback,
     Parser,
     ParseResult (..),
     newParser,
@@ -14,9 +14,7 @@ where
 
 import Data.List (find)
 
-newtype Arg
-  = Arg [String]
-  deriving (Show, Eq)
+type Arg = [String]
 
 data Value
   = String String
@@ -25,7 +23,7 @@ data Value
   | Decimal Double
   deriving (Show, Eq)
 
-newtype ValueCallback = ValueCallback (String -> Either String Value)
+type ValueCallback = String -> Either String Value
 
 data Parser = Parser
   { name :: String,
@@ -52,7 +50,7 @@ newSubcommand commandName args subcommand
   | hasDupes $ concatMap innerArg args ++ innerSub subcommand = error "Arg and subcommand share a duplicate name"
   | otherwise = Parser commandName args subcommand
   where
-    innerArg (Arg s, _) = s
+    innerArg (s, _) = s
 
     innerSub (Just s) = [name s]
     innerSub Nothing = []
@@ -74,8 +72,8 @@ parse Parser {args = argSpecs, subcommand = command} =
     parse' result@(ParseResult as ps ss) values = case values of
       [] -> Right (finish result)
       "--" : rest -> Right (ParseResult (reverse as) (reverse ps ++ rest) ss)
-      h : t -> case find (\(Arg aliases, _) -> h `elem` aliases) argSpecs of
-        Just (arg, Just (ValueCallback callback)) -> case t of
+      h : t -> case find (\(aliases, _) -> h `elem` aliases) argSpecs of
+        Just (arg, Just callback) -> case t of
           value : rest -> do
             parsed <- callback value
             parse' (ParseResult ((arg, parsed) : as) ps ss) rest
